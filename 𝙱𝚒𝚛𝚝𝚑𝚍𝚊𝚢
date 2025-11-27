@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Happy Birthday Kanao 🎂</title>
+
+<style>
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{
+        height:100vh;
+        display:flex;
+        justify-content:center;
+        align-items:center;
+        background:radial-gradient(circle,#ffbad2,#ffa9c7,#ff97bb);
+        font-family:'Poppins',sans-serif;
+        overflow:hidden;
+    }
+
+    .card{
+        text-align:center;
+        padding:40px;
+        background:rgba(255,255,255,0.15);
+        border-radius:20px;
+        backdrop-filter:blur(10px);
+        width:600px;
+        box-shadow:0 0 50px rgba(255,255,255,0.4);
+        animation:glow 2s infinite alternate;
+    }
+
+    @keyframes glow{
+        from{box-shadow:0 0 25px #fff;}
+        to{box-shadow:0 0 65px #fff;}
+    }
+
+    h1{
+        font-size:52px;
+        background:linear-gradient(45deg,#ff008c,#b900ff);
+        -webkit-background-clip:text;
+        -webkit-text-fill-color:transparent;
+    }
+
+    .sub{color:white;font-size:24px;margin-top:10px;}
+    .date{color:white;font-size:22px;margin:15px 0;}
+
+    .heart{
+        position:absolute;
+        font-size:32px;
+        animation:fall 4s linear infinite;
+        color:rgba(255,255,255,0.8);
+    }
+
+    @keyframes fall{
+        0%{transform:translateY(-40px);}
+        100%{transform:translateY(105vh);opacity:0;}
+    }
+
+    button{
+        margin-top:15px;
+        padding:12px 28px;
+        border:none;
+        border-radius:10px;
+        background:linear-gradient(45deg,#ff4a6e,#ff70a0);
+        color:white;
+        font-size:18px;
+        font-weight:600;
+        cursor:pointer;
+        transition:0.3s;
+    }
+
+    button:hover{
+        transform:scale(1.1);
+    }
+
+    canvas{
+        position:absolute;
+        top:0;
+        left:0;
+    }
+</style>
+</head>
+<body>
+
+<div class="card">
+    <h1>Happy Birthday, Kanao 🎀</h1>
+    <div class="sub">To the sweetest girl ever 💖</div>
+    <div class="date">17 August 2026 🎂✨</div>
+    <p style="color:white;font-size:20px;">May your life sparkle like the sky tonight! 💕</p>
+    <button onclick="fire()">Celebrate 🎆</button>
+</div>
+
+<canvas id="confetti"></canvas>
+<canvas id="fireworks"></canvas>
+
+<script>
+/* Hearts */
+function hearts(){
+    const h=document.createElement("div");
+    h.className="heart";
+    h.innerHTML="❤️";
+    h.style.left=Math.random()*100+"vw";
+    h.style.animationDuration=(Math.random()*3+2)+"s";
+    document.body.appendChild(h);
+    setTimeout(()=>h.remove(),4000);
+}
+setInterval(hearts,200);
+
+/* Confetti */
+const conf=document.getElementById("confetti");
+const ctx=conf.getContext("2d");
+conf.width=innerWidth;
+conf.height=innerHeight;
+let pieces=[];
+for(let i=0;i<150;i++){
+  pieces.push({
+    x:Math.random()*conf.width,
+    y:Math.random()*conf.height,
+    s:Math.random()*3+2,
+    c:`hsl(${Math.random()*360},80%,60%)`
+  });
+}
+function confetti(){
+  ctx.clearRect(0,0,conf.width,conf.height);
+  for(let p of pieces){
+    ctx.fillStyle=p.c;
+    ctx.fillRect(p.x,p.y,8,8);
+    p.y+=p.s;
+    if(p.y>conf.height)p.y=-10;
+  }
+  requestAnimationFrame(confetti);
+}
+confetti();
+
+/* Fireworks */
+const fw=document.getElementById("fireworks");
+const fctx=fw.getContext("2d");
+fw.width=innerWidth;
+fw.height=innerHeight;
+
+function boom(x,y){
+  let count=50;
+  const colors=["#ff4f81","#ffdf00","#00f2ff","#ff8efc","#9bff64"];
+  let particles=[];
+  for(let i=0;i<count;i++){
+    particles.push({
+      x,y,
+      angle:(Math.PI*2*i)/count,
+      speed:Math.random()*5+2,
+      color:colors[Math.floor(Math.random()*colors.length)]
+    });
+  }
+  let timer=setInterval(()=>{
+    fctx.fillStyle="rgba(0,0,0,0.1)";
+    fctx.fillRect(0,0,fw.width,fw.height);
+    particles.forEach(p=>{
+      let vx=Math.cos(p.angle)*p.speed;
+      let vy=Math.sin(p.angle)*p.speed;
+      p.x+=vx;
+      p.y+=vy;
+      p.speed*=0.98;
+      fctx.beginPath();
+      fctx.fillStyle=p.color;
+      fctx.arc(p.x,p.y,4,0,Math.PI*2);
+      fctx.fill();
+    });
+  },30);
+  setTimeout(()=>clearInterval(timer),1000);
+}
+
+function fire(){
+  for(let i=0;i<5;i++){
+    setTimeout(()=>boom(
+      Math.random()*fw.width,
+      Math.random()*fw.height/2
+    ),i*300);
+  }
+}
+</script>
+
+</body>
+</html>
